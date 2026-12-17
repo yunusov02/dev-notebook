@@ -1,3 +1,8 @@
+"""asyncio: one by one vs at the same time.
+
+Run: python main.py
+"""
+
 import asyncio
 import time
 
@@ -8,35 +13,29 @@ async def fetch_data(second: int):
     await asyncio.sleep(second)
 
     print("data fetched")
-    
+    return second
 
-# async def main():
-    
-#     start = time.perf_counter()
-    
-#     await fetch_data(2)
-#     await fetch_data(3)
-    
-#     print(f"Total time taken: {time.perf_counter() - start} seconds")
 
+async def one_by_one():
+    # each await waits for the end before the next one starts: 1 + 2 + 3 = 6 s
+    await fetch_data(1)
+    await fetch_data(2)
+    await fetch_data(3)
+
+
+async def together():
+    # gather starts all of them, so we wait only for the slowest: 3 s
+    results = await asyncio.gather(fetch_data(1), fetch_data(2), fetch_data(3))
+    print("results:", results)          # same order as the arguments
 
 
 async def main():
-    
-    start = time.perf_counter()
-    
-    task1 = asyncio.create_task(fetch_data(2))
-    task2 = asyncio.create_task(fetch_data(3))
-    task3 = asyncio.create_task(fetch_data(4))
-    
-    await task1
-    await task2
-    await task3
-    
-    
-    await asyncio.gather(task1, task2, task3)
-    
-    print(f"Total time taken: {time.perf_counter() - start} seconds")
-    
-    
-asyncio.run(main())
+
+    for func in (one_by_one, together):
+        start = time.perf_counter()
+        await func()
+        print(f"{func.__name__}: {time.perf_counter() - start:.2f} seconds\n")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
