@@ -1,0 +1,31 @@
+services:
+  core:
+    build:
+      context: ./services/core
+      dockerfile: Dockerfile
+    container_name: core
+    command: uv run python manage.py runserver 0.0.0:8000
+    volumes:
+      - ./services/core:/app
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./.env
+    depends_on:
+      - db
+  db:
+    image: postgres:15.3-alpine
+    container_name: db
+    environment:
+      POSTGRES_USER: ${CORE_DB_USER}
+      POSTGRES_PASSWORD: ${CORE_DB_PASSWORD}
+      POSTGRES_DB: ${CORE_DB_NAME}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    
+
+
+volumes:
+  db_data:
